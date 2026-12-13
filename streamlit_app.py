@@ -1,119 +1,83 @@
-{
- "cells": [
-  {
-   "cell_type": "code",
-   "execution_count": null,
-   "id": "610d24ff-8541-4022-942c-ad23278ec861",
-   "metadata": {},
-   "outputs": [],
-   "source": [
-    "import joblib\n",
-    "import pandas as pd\n",
-    "import streamlit as st\n",
-    "\n",
-    "# Update this filename to match your saved model file\n",
-    "MODEL_PATH = \"model.joblib\"\n",
-    "\n",
-    "st.set_page_config(\n",
-    "    page_title=\"Employee Attrition Predictor\",\n",
-    "    page_icon=\"📊\",\n",
-    "    layout=\"centered\",\n",
-    ")\n",
-    "\n",
-    "\n",
-    "@st.cache_resource\n",
-    "def load_model(path: str):\n",
-    "    return joblib.load(path)\n",
-    "\n",
-    "\n",
-    "st.title(\"Employee Attrition Prediction\")\n",
-    "st.write(\"Enter employee details below to predict the likelihood of attrition.\")\n",
-    "\n",
-    "try:\n",
-    "    model = load_model(MODEL_PATH)\n",
-    "except FileNotFoundError:\n",
-    "    st.error(\n",
-    "        f\"Model file `{MODEL_PATH}` not found. Place your model file in the same \"\n",
-    "        \"directory as `streamlit_app.py` or update `MODEL_PATH`.\"\n",
-    "    )\n",
-    "    st.stop()\n",
-    "\n",
-    "with st.form(\"prediction_form\"):\n",
-    "    col1, col2 = st.columns(2)\n",
-    "\n",
-    "    with col1:\n",
-    "        age = st.number_input(\"Age\", min_value=18, max_value=80, value=35, step=1)\n",
-    "        monthly_income = st.number_input(\n",
-    "            \"Monthly Income ($)\", min_value=1000, max_value=50000, value=5000, step=100\n",
-    "        )\n",
-    "        overtime = st.selectbox(\"OverTime\", options=[\"No\", \"Yes\"])\n",
-    "\n",
-    "    with col2:\n",
-    "        business_travel = st.selectbox(\n",
-    "            \"Business Travel\",\n",
-    "            options=[\"Travel_Rarely\", \"Travel_Frequently\", \"Non-Travel\"],\n",
-    "        )\n",
-    "        gender = st.selectbox(\"Gender\", options=[\"Female\", \"Male\"])\n",
-    "        marital_status = st.selectbox(\n",
-    "            \"Marital Status\", options=[\"Single\", \"Married\", \"Divorced\"]\n",
-    "        )\n",
-    "\n",
-    "    submitted = st.form_submit_button(\"Predict Attrition\", use_container_width=True)\n",
-    "\n",
-    "if submitted:\n",
-    "    # Column names and order match feature_names_in_ from the trained pipeline\n",
-    "    input_df = pd.DataFrame(\n",
-    "        [\n",
-    "            {\n",
-    "                \"Age\": age,\n",
-    "                \"MonthlyIncome\": monthly_income,\n",
-    "                \"OverTime\": overtime,\n",
-    "                \"BusinessTravel\": business_travel,\n",
-    "                \"Gender\": gender,\n",
-    "                \"MaritalStatus\": marital_status,\n",
-    "            }\n",
-    "        ]\n",
-    "    )\n",
-    "\n",
-    "    prediction = model.predict(input_df)[0]\n",
-    "    probabilities = model.predict_proba(input_df)[0]\n",
-    "    classes = list(model.classes_)\n",
-    "    yes_prob = probabilities[classes.index(\"Yes\")]\n",
-    "\n",
-    "    st.divider()\n",
-    "    st.subheader(\"Prediction Result\")\n",
-    "\n",
-    "    if prediction == \"Yes\":\n",
-    "        st.error(f\"**Attrition Risk: High ({prediction})** — Probability: **{yes_prob:.1%}**\")\n",
-    "    else:\n",
-    "        st.success(f\"**Attrition Risk: Low ({prediction})** — Probability of Attrition: **{yes_prob:.1%}**\")\n",
-    "\n",
-    "    prob_df = pd.DataFrame(\n",
-    "        {\"Attrition\": classes, \"Probability\": [f\"{p:.2%}\" for p in probabilities]}\n",
-    "    )\n",
-    "    st.dataframe(prob_df, hide_index=True, use_container_width=True)"
-   ]
-  }
- ],
- "metadata": {
-  "kernelspec": {
-   "display_name": "Python 3 (ipykernel)",
-   "language": "python",
-   "name": "python3"
-  },
-  "language_info": {
-   "codemirror_mode": {
-    "name": "ipython",
-    "version": 3
-   },
-   "file_extension": ".py",
-   "mimetype": "text/x-python",
-   "name": "python",
-   "nbconvert_exporter": "python",
-   "pygments_lexer": "ipython3",
-   "version": "3.13.9"
-  }
- },
- "nbformat": 4,
- "nbformat_minor": 5
-}
+import joblib
+import pandas as pd
+import streamlit as st
+
+MODEL_PATH = "hr_model.pkl"
+
+st.set_page_config(
+    page_title="Employee Attrition Predictor",
+    page_icon="📊",
+    layout="centered",
+)
+
+
+@st.cache_resource
+def load_model(path: str):
+    return joblib.load(path)
+
+
+st.title("Employee Attrition Prediction")
+st.write("Enter employee details below to predict the likelihood of attrition.")
+
+try:
+    model = load_model(MODEL_PATH)
+except FileNotFoundError:
+    st.error(
+        f"Model file `{MODEL_PATH}` not found. Place your model file in the same "
+        "directory as `streamlit_app.py` or update `MODEL_PATH`."
+    )
+    st.stop()
+
+with st.form("prediction_form"):
+    col1, col2 = st.columns(2)
+
+    with col1:
+        age = st.number_input("Age", min_value=18, max_value=80, value=35, step=1)
+        monthly_income = st.number_input(
+            "Monthly Income ($)", min_value=1000, max_value=50000, value=5000, step=100
+        )
+        overtime = st.selectbox("OverTime", options=["No", "Yes"])
+
+    with col2:
+        business_travel = st.selectbox(
+            "Business Travel",
+            options=["Travel_Rarely", "Travel_Frequently", "Non-Travel"],
+        )
+        gender = st.selectbox("Gender", options=["Female", "Male"])
+        marital_status = st.selectbox(
+            "Marital Status", options=["Single", "Married", "Divorced"]
+        )
+
+    submitted = st.form_submit_button("Predict Attrition", use_container_width=True)
+
+if submitted:
+    input_df = pd.DataFrame(
+        [
+            {
+                "Age": age,
+                "MonthlyIncome": monthly_income,
+                "OverTime": overtime,
+                "BusinessTravel": business_travel,
+                "Gender": gender,
+                "MaritalStatus": marital_status,
+            }
+        ]
+    )
+
+    prediction = model.predict(input_df)[0]
+    probabilities = model.predict_proba(input_df)[0]
+    classes = list(model.classes_)
+    yes_prob = probabilities[classes.index("Yes")]
+
+    st.divider()
+    st.subheader("Prediction Result")
+
+    if prediction == "Yes":
+        st.error(f"**Attrition Risk: High ({prediction})** — Probability: **{yes_prob:.1%}**")
+    else:
+        st.success(f"**Attrition Risk: Low ({prediction})** — Probability of Attrition: **{yes_prob:.1%}**")
+
+    prob_df = pd.DataFrame(
+        {"Attrition": classes, "Probability": [f"{p:.2%}" for p in probabilities]}
+    )
+    st.dataframe(prob_df, hide_index=True, use_container_width=True)
